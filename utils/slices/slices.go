@@ -140,6 +140,14 @@ func Sum(slice []int) int {
 	return sum
 }
 
+func Product(slice []int) int {
+	product := 1
+	for i := range slice {
+		product *= slice[i]
+	}
+	return product
+}
+
 func Swap(slice interface{}, i int, j int) {
 	if reflect.TypeOf(slice).Kind() == reflect.Slice {
 		reflect.Swapper(slice)(i, j)
@@ -185,6 +193,15 @@ func GeneratePermutations(items []int) [][]int {
 	return permutations
 }
 
+// Example usage:
+// abort := make(chan []int)
+// go func() {
+//     time.Sleep(1 * time.Second)
+//     close(abort)
+// }()
+// for combo := range GenerateCombinationsLengthNChannel([]int{1,2,3,4}, 2, abort) {
+//     fmt.Println(combo)
+// }
 func GenerateCombinationsLengthNChannel(items []int, n int, abort <-chan []int) <-chan []int {
 	c := make(chan []int)
 	go func() {
