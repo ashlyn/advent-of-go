@@ -23,7 +23,7 @@ If you **want to make** another request to AOC in order to refresh your input fi
 In order for the fetch utils to work properly:
 
 - Set environment variable `ADVENT_OF_CODE_SESSION_TOKEN` to an Advent of Code session token. You can find your token in your session cookie when visiting the website
-- Or, if using dev containers, create or modify the `.devcontainers/devcontainer.env` file to include this variable:
+- Or, if using dev containers, create or modify the `.devcontainer/devcontainer.env` file to include this variable:
 
 ```
 ADVENT_OF_CODE_SESSION_TOKEN=<your session token>
