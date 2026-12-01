@@ -1,6 +1,6 @@
 {
 	"name": "Go",
-	"image": "mcr.microsoft.com/devcontainers/go:1.20-bullseye",
+	"image": "mcr.microsoft.com/devcontainers/go:1.27",
 	"runArgs": ["--env-file",".devcontainer/devcontainer.env"],
 	"postCreateCommand": "git config --global gpg.program `which gpg`",
 
