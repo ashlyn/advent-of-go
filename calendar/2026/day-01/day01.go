@@ -2,7 +2,9 @@ package main
 
 import (
 	"advent-of-go/utils/files"
+	"advent-of-go/utils/slices"
 	"fmt"
+	"sort"
 	"time"
 )
 
@@ -17,17 +19,37 @@ func main() {
 }
 
 func solvePart1(input []string) int {
-	result := 0
+	idSet, frequencies := buildSets(input)
 
+	sort.Slice(idSet, func(i, j int) bool {
+		return frequencies[idSet[i]] >= frequencies[idSet[j]]
+	})
 
-
-	return result
+	// interestingly, there appears to be a tie at indexes 1-3?
+	return idSet[0] * idSet[1] * idSet[2]
 }
 
 func solvePart2(input []string) int {
-	result := 0
+	idSet, frequencies := buildSets(input)
 
+	sort.Slice(idSet, func(i, j int) bool {
+		return frequencies[idSet[i]] < frequencies[idSet[j]]
+	})
 
+	return idSet[0] * idSet[1] * idSet[2]
+}
 
-	return result
+func buildSets(input []string) ([]int, map[int]int) {
+	ids := slices.ParseIntsFromStrings(input)
+	frequencies := map[int]int{}
+	idSet := []int{}
+
+	for _, id := range ids {
+		if frequencies[id] == 0 {
+			idSet = append(idSet, id)
+		}
+		frequencies[id]++
+	}
+
+	return idSet, frequencies
 }
