@@ -25,7 +25,6 @@ func solvePart1(input []string) int {
 		return frequencies[idSet[i]] >= frequencies[idSet[j]]
 	})
 
-	// interestingly, there appears to be a tie at indexes 1-3?
 	return idSet[0] * idSet[1] * idSet[2]
 }
 
