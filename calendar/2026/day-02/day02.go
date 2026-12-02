@@ -3,7 +3,9 @@ package main
 import (
 	"advent-of-go/utils/circulararray"
 	"advent-of-go/utils/files"
+	"advent-of-go/utils/str"
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -20,21 +22,13 @@ func main() {
 func solvePart1(input []string) int {
 	pattern := "roygbv"
 	program := input[0]
-
-	fmt.Println(traverse("obbvb", pattern))
-	fmt.Println(traverse("roygbv", pattern))
-	fmt.Println(traverse("vbgyor", pattern))
-	fmt.Println(traverse("vvvvvv", pattern))
-	
 	return traverse(program, pattern)
 }
 
 func solvePart2(input []string) int {
-	result := 0
-
-
-
-	return result
+	pattern := "roygbv"
+	program := getLongestProgram(input[0], pattern)
+	return traverse(program, pattern)
 }
 
 func traverse(program string, pattern string) int {
@@ -59,4 +53,15 @@ func stepsTo(destination byte, pattern string, current int) int {
 		steps++
 	}
 	return steps
+}
+
+func getLongestProgram(program string, pattern string) string {
+	sortedPattern := pattern[0:1] + str.Reverse(pattern[1:])
+	longestPattern := ""
+	for i := 0; i < len(sortedPattern); i++ {
+		current, _ := str.CharAt(sortedPattern, i)
+		count := strings.Count(program, current)
+		longestPattern += strings.Repeat(current, count)
+	}
+	return longestPattern
 }
