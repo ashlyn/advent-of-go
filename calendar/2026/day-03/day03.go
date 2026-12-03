@@ -45,7 +45,24 @@ func solvePart1(input []string) int {
 func solvePart2(input []string) int {
 	result := 0
 
-
+	for y := 0; y < len(input) - 1; y++ {
+		for x := 0; x < len(input[y]) - 1; x++ {
+			if input[y][x] == '#' {
+				for bottomRightX := x + 1; bottomRightX < len(input[y]); bottomRightX++ {
+					for bottomRightY := y; bottomRightY < len(input[y]); bottomRightY++ {
+						if input[bottomRightY][bottomRightX] == '#' {
+							dx, dy := bottomRightX - x, bottomRightY - y
+							bottomLeftX, bottomLeftY := bottomRightX - dy, bottomRightY + dx
+							topLeftX, topLeftY := x - dy, y + dx
+							if bottomLeftX >= 0 && bottomLeftY < len(input) && topLeftX >= 0 && topLeftY >= 0 && input[bottomLeftY][bottomLeftX] == '#' && input[topLeftY][topLeftX] == '#' {
+								result++
+							}
+						}
+					}
+				}
+			}
+		}
+	}
 
 	return result
 }
