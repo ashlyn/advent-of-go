@@ -75,3 +75,25 @@ func ParseDelimitedStringToInts(input string, delimiter string) []int {
 	}
 	return ints
 }
+
+// Chunk splits the string into chunks of a specified length
+func Chunk(input string, length int) []string {
+	if length <= 0 {
+		return nil
+	}
+
+	if len(input) <= length {
+		return []string{input}
+	}
+
+	chunks, c := (len(input) + length - 1) / length, 0
+	chunksArray := make([]string, chunks)
+
+	for i := 0; i < len(input); i += length {
+		end := min(i + length, len(input))
+		chunksArray[c] = input[i:end]
+		c++
+	}
+
+	return chunksArray
+}
