@@ -4,7 +4,6 @@ import (
 	"advent-of-go/utils/files"
 	"fmt"
 	"regexp"
-	defaultSlices "slices"
 	"strconv"
 	"strings"
 	"time"
@@ -25,9 +24,8 @@ func solvePart1(input []string) int {
 
 	buttons := strings.Split(input[0], " ")
 
-	values := []int{0}
-	uniqueValues := map[int]string{}
-	uniqueValues[0] = "no buttons"
+	uniqueValues := map[int]bool{}
+	uniqueValues[0] = true
 	sequences := [][]string{{}}
 	for i := 0; i < len(buttons); i++ {
 		sequences = append(sequences, []string{buttons[i]})
@@ -43,14 +41,8 @@ func solvePart1(input []string) int {
 		value := pressButtons(0, sequences[i])
 		if _, found := uniqueValues[value]; !found {
 			result += value
-			uniqueValues[value] = strings.Join(sequences[i], "")
-			values = append(values, value)
+			uniqueValues[value] = true
 		}
-	}
-
-	defaultSlices.Sort(values)
-	for i := 0; i < len(values); i++ {
-		fmt.Printf("%d: %s\n", values[i], uniqueValues[values[i]])
 	}
 
 	return result
@@ -59,12 +51,19 @@ func solvePart1(input []string) int {
 func solvePart2(input []string) int {
 	result := 0
 
+	buttons := strings.Split(input[0], " ")
+	values := spam(buttons)
+
+	for key := range values {
+		result += key
+	}
+
 	return result
 }
 
 func pressButtons(currentValue int, buttons []string) int {
 	value := currentValue
-	for i := 0; i < len(buttons); i++ {
+	for i := range buttons {
 		value = pressButton(value, buttons[i])
 	}
 	return value
@@ -76,26 +75,57 @@ func pressButton(currentValue int, button string) int {
 	dividePattern := regexp.MustCompile(`\[\/([0-9]+)\]`)
 	replacePattern := regexp.MustCompile(`\[([0-9]+)->([0-9]+)\]`)
 
+	newValue := currentValue
+
 	if button == "[oct]" {
-		newValue, _ := strconv.Atoi(fmt.Sprintf("%o", currentValue))
-		return newValue
+		newValue, _ = strconv.Atoi(fmt.Sprintf("%o", currentValue))
 	} else if button == "[bksp]" {
-		asString := fmt.Sprintf("%v", currentValue)
-		newValue, _ := strconv.Atoi(asString[0:len(asString)-1])
-		return newValue
+		asString := fmt.Sprintf("%d", currentValue)
+		newValue, _ = strconv.Atoi(asString[0:len(asString)-1])
 	} else if append := appendPattern.FindStringSubmatch(button); len(append) > 1 {
-		newValue, _ := strconv.Atoi(fmt.Sprintf("%v%s", currentValue, append[1]))
-		return newValue
+		newValue, _ = strconv.Atoi(fmt.Sprintf("%d%s", currentValue, append[1]))
 	} else if multiply := multiplyPattern.FindStringSubmatch(button); len(multiply) > 1 {
 		multiplyBy, _ := strconv.Atoi(multiply[1])
-		return currentValue * multiplyBy
+		newValue = currentValue * multiplyBy
 	} else if divide := dividePattern.FindStringSubmatch(button); len(divide) > 1 {
 		divideBy, _ := strconv.Atoi(divide[1])
-		return currentValue / divideBy
+		newValue = currentValue / divideBy
 	} else if replace := replacePattern.FindStringSubmatch(button); len(replace) > 2 {
-		newValue, _ := strconv.Atoi(strings.ReplaceAll(fmt.Sprintf("%v", currentValue), replace[1], replace[2]))
-		return newValue
+		newValue, _ = strconv.Atoi(strings.ReplaceAll(fmt.Sprintf("%v", currentValue), replace[1], replace[2]))
 	}
 
-	return currentValue
+	if len(fmt.Sprintf("%d", newValue)) > 4 {
+		return currentValue
+	}
+
+	return newValue
+}
+
+type step struct {
+	current int
+	next string
+} 
+
+func spam(buttons []string) map[int]bool {
+	cache := map[int]bool{}
+	cache[0] = true
+
+	queue := []step{}
+	for i := range buttons {
+		queue = append(queue, step{current: 0, next: buttons[i]})
+	}
+
+	for len(queue) > 0 {
+		s := queue[0]
+		queue = queue[1:]
+		value := pressButton(s.current, s.next)
+		if _, ok := cache[value]; !ok {
+			cache[value] = true
+			for i := range buttons {
+				queue = append(queue, step{ current: value, next: buttons[i]})
+			}
+		}
+	}
+
+	return cache
 }
