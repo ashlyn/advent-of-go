@@ -23,26 +23,10 @@ func solvePart1(input []string) int {
 	result := 0
 
 	buttons := strings.Split(input[0], " ")
+	values := exploreButtonPresses(buttons, 3)
 
-	uniqueValues := map[int]bool{}
-	uniqueValues[0] = true
-	sequences := [][]string{{}}
-	for i := 0; i < len(buttons); i++ {
-		sequences = append(sequences, []string{buttons[i]})
-		for j := 0; j < len(buttons); j++ {
-			sequences = append(sequences, []string{buttons[i], buttons[j]})
-			for k := 0; k < len(buttons); k++ {
-				sequences = append(sequences, []string{buttons[i], buttons[j], buttons[k]})
-			}
-		}
-	}
-
-	for i := 0; i < len(sequences); i++ {
-		value := pressButtons(0, sequences[i])
-		if _, found := uniqueValues[value]; !found {
-			result += value
-			uniqueValues[value] = true
-		}
+	for key := range values {
+		result += key
 	}
 
 	return result
@@ -52,21 +36,13 @@ func solvePart2(input []string) int {
 	result := 0
 
 	buttons := strings.Split(input[0], " ")
-	values := spam(buttons)
+	values := exploreButtonPresses(buttons, -1)
 
 	for key := range values {
 		result += key
 	}
 
 	return result
-}
-
-func pressButtons(currentValue int, buttons []string) int {
-	value := currentValue
-	for i := range buttons {
-		value = pressButton(value, buttons[i])
-	}
-	return value
 }
 
 func pressButton(currentValue int, button string) int {
@@ -104,25 +80,26 @@ func pressButton(currentValue int, button string) int {
 type step struct {
 	current int
 	next string
+	presses int
 } 
 
-func spam(buttons []string) map[int]bool {
+func exploreButtonPresses(buttons []string, maxPresses int) map[int]bool {
 	cache := map[int]bool{}
 	cache[0] = true
 
 	queue := []step{}
 	for i := range buttons {
-		queue = append(queue, step{current: 0, next: buttons[i]})
+		queue = append(queue, step{current: 0, next: buttons[i], presses: 1})
 	}
 
 	for len(queue) > 0 {
 		s := queue[0]
 		queue = queue[1:]
 		value := pressButton(s.current, s.next)
-		if _, ok := cache[value]; !ok {
+		if _, ok := cache[value]; !ok && (s.presses <= maxPresses || maxPresses < 0) {
 			cache[value] = true
 			for i := range buttons {
-				queue = append(queue, step{ current: value, next: buttons[i]})
+				queue = append(queue, step{ current: value, next: buttons[i], presses: s.presses + 1})
 			}
 		}
 	}
