@@ -126,3 +126,13 @@ func ParseCoords(str string) Coords {
 func (c Coords) ManhattanDistance(to Coords) int {
 	return maths.Abs(c.X - to.X) + maths.Abs(c.Y - to.Y)
 }
+
+// Transform applys a simple transformation to a given set of coordinates
+func (c Coords) Transform(by Coords) Coords {
+	return Coords{ X: c.X + by.X, Y: c.Y + by.Y }
+}
+
+// FindMidpoint finds the midpoint between A and B
+func FindMidpoint(a, b Coords) Coords {
+	return Coords { X: (a.X + b.X) / 2, Y: (a.Y + b.Y) / 2 }
+}
