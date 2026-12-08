@@ -2,6 +2,7 @@ package grid
 
 import (
 	"advent-of-go/utils/maths"
+	"advent-of-go/utils/sets"
 	"fmt"
 	"math"
 	"strconv"
@@ -125,4 +126,16 @@ func ParseCoords(str string) Coords {
 // ManhattanDistance returns the Mannattan distance between two coords (orthogonal)
 func (c Coords) ManhattanDistance(to Coords) int {
 	return maths.Abs(c.X - to.X) + maths.Abs(c.Y - to.Y)
+}
+
+// PointsWithinDistance returns a set of points (by key) within a certain Manhattan distance
+func (c Coords) PointsWithinDistance(distance int) sets.Set {
+	s := sets.New()
+	for x := c.X - distance; x <= c.X + distance; x++ {
+		remaining := distance - c.ManhattanDistance(Coords { X: x, Y: c.Y})
+		c1, c2 := Coords { X: x, Y: c.Y - remaining }, Coords { X: x, Y: c.Y + remaining}
+		s.Add(c1.ToString())
+		s.Add(c2.ToString())
+	}
+	return s
 }
