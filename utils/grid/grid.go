@@ -139,3 +139,13 @@ func (c Coords) PointsWithinDistance(distance int) sets.Set {
 	}
 	return s
 }
+
+// Transform applys a simple transformation to a given set of coordinates
+func (c Coords) Transform(by Coords) Coords {
+	return Coords{ X: c.X + by.X, Y: c.Y + by.Y }
+}
+
+// FindMidpoint finds the midpoint between A and B
+func FindMidpoint(a, b Coords) Coords {
+	return Coords { X: (a.X + b.X) / 2, Y: (a.Y + b.Y) / 2 }
+}
