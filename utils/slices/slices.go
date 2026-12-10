@@ -371,3 +371,14 @@ func IndexOfSubset[T comparable](slice []T, subset []T) int {
 	}
 	return -1
 }
+
+// Distinct removes duplicates, retaining original order
+func Distinct[T comparable](slice []T) []T {
+	deduplicated := make([]T, 0)
+	for _, v := range slice {
+		if !Contains(deduplicated, v) {
+			deduplicated = append(deduplicated, v)
+		}
+	}
+	return deduplicated
+}
